@@ -9,8 +9,9 @@ STAY_NIGHTS = 2         # dlugosc pobytu w docelowym miescie
 MONTHS_AHEAD = 3        # ile miesiecy naprzod szukac
 
 # Dni tygodnia wylotu ktore bierzemy pod uwage (date.weekday(): pon=0 ... niedz=6).
-# Domyslnie tylko wyloty pt/sob/niedz/pon (typowy city-break weekendowy).
-ALLOWED_OUT_WEEKDAYS = {4, 5, 6, 0}  # piatek, sobota, niedziela, poniedzialek
+# Poniedzialek celowo wylaczony: przy STAY_NIGHTS=2 dawalby powrot w srode,
+# a powrot ma wypadac najpozniej we wtorek.
+ALLOWED_OUT_WEEKDAYS = {4, 5, 6}  # piatek, sobota, niedziela
 
 # Bufory czasowe (w godzinach) przy sprawdzaniu czy da sie zdazyc na mecz w dniu
 # przylotu/wylotu - to szacunki (dojazd na stadion / powrot na lotnisko), nie gwarancja.
