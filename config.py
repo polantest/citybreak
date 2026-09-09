@@ -17,21 +17,19 @@ ALLOWED_OUT_WEEKDAYS = {4, 5, 6, 0}  # piatek, sobota, niedziela, poniedzialek
 # clubs: nazwy klubow do dopasowania w football-data.org (dopasowanie jest "fuzzy" -
 # wystarczy czesc nazwy, patrz find_deals.py:find_team_id).
 DESTINATIONS = [
-    {"name": "Porto", "iata": "OPO", "max_price_pln": 300, "clubs": ["Porto"]},
-    {"name": "Mediolan", "iata": "BGY", "max_price_pln": 200, "clubs": ["Inter", "Milan"]},
-    {"name": "Londyn", "iata": "STN", "max_price_pln": 250,
+    {"name": "Porto", "iata": "OPO", "max_price_pln": 220, "clubs": ["Porto"]},
+    {"name": "Mediolan", "iata": "BGY", "max_price_pln": 150, "clubs": ["Inter", "Milan"]},
+    {"name": "Londyn", "iata": "STN", "max_price_pln": 180,
      "clubs": ["Arsenal", "Chelsea", "Tottenham", "West Ham", "Fulham", "Crystal Palace"]},
-    {"name": "Madryt", "iata": "MAD", "max_price_pln": 350, "clubs": ["Real Madrid"]},
-    {"name": "Barcelona", "iata": "BCN", "max_price_pln": 300, "clubs": ["Barcelona"]},
-    {"name": "Rzym", "iata": "CIA", "max_price_pln": 250, "clubs": ["Roma", "Lazio"]},
-    {"name": "Neapol", "iata": "NAP", "max_price_pln": 300, "clubs": ["Napoli"]},
-    {"name": "Paryz", "iata": "BVA", "max_price_pln": 300, "clubs": ["Paris"]},
+    {"name": "Madryt", "iata": "MAD", "max_price_pln": 250, "clubs": ["Real Madrid"]},
+    {"name": "Barcelona", "iata": "BCN", "max_price_pln": 220, "clubs": ["Barcelona"]},
+    {"name": "Rzym", "iata": "CIA", "max_price_pln": 180, "clubs": ["Roma"]},
     # Ryanair lata do Monachium z lotniska Memmingen (FMM), nie z glownego MUC.
-    {"name": "Monachium", "iata": "FMM", "max_price_pln": 250, "clubs": ["Bayern"]},
-    {"name": "Dortmund", "iata": "DTM", "max_price_pln": 200, "clubs": ["Dortmund"]},
-    {"name": "Liverpool", "iata": "LPL", "max_price_pln": 300, "clubs": ["Liverpool"]},
-    {"name": "Manchester", "iata": "MAN", "max_price_pln": 300, "clubs": ["Manchester United", "Manchester City"]},
-    {"name": "Rennes", "iata": "RNS", "max_price_pln": 300, "clubs": ["Rennes"]},
+    {"name": "Monachium", "iata": "FMM", "max_price_pln": 180, "clubs": ["Bayern"]},
+    {"name": "Dortmund", "iata": "DTM", "max_price_pln": 150, "clubs": ["Dortmund"]},
+    {"name": "Liverpool", "iata": "LPL", "max_price_pln": 220, "clubs": ["Liverpool"]},
+    {"name": "Manchester", "iata": "MAN", "max_price_pln": 220, "clubs": ["Manchester United", "Manchester City"]},
+    {"name": "Rennes", "iata": "RNS", "max_price_pln": 220, "clubs": ["Rennes"]},
 ]
 
 # Kompetycje football-data.org przeszukiwane przy budowaniu mapy nazwa->id klubu
