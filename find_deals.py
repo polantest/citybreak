@@ -59,12 +59,28 @@ def fetch_month_fares(origin, dest, month_start):
         return []
 
 
+def fetch_return_price_map(dest_code, months):
+    """Cena Ryanaira w cheapestPerDay to TYLKO lot w jedna strone (zweryfikowane: identyczna
+    cena niezaleznie od durationFrom/To). Zeby dostac prawdziwa cene w obie strony trzeba
+    osobno pobrac loty powrotne (dest->ORIGIN) i zsumowac je z lotem w tam."""
+    price_map = {}
+    for month_start in months:
+        for fare in fetch_month_fares(dest_code, ORIGIN, month_start):
+            if fare.get("soldOut") or fare.get("unavailable"):
+                continue
+            price_map[fare["day"]] = fare["price"]["value"]
+    return price_map
+
+
 def find_cheap_flights():
     deals = []
+    # +1 miesiac zapasu, bo data powrotu moze wypasc juz w kolejnym miesiacu
+    months = month_starts(MONTHS_AHEAD + 1)
     for dest in DESTINATIONS:
         code = dest["iata"]
         print(f"Sprawdzam {dest['name']} ({code})...")
-        for month_start in month_starts(MONTHS_AHEAD):
+        return_prices = fetch_return_price_map(code, months)
+        for month_start in months[:MONTHS_AHEAD]:
             fares = fetch_month_fares(ORIGIN, code, month_start)
             for fare in fares:
                 if fare.get("soldOut") or fare.get("unavailable"):
@@ -72,13 +88,16 @@ def find_cheap_flights():
                 out_date = date.fromisoformat(fare["day"])
                 if out_date.weekday() not in ALLOWED_OUT_WEEKDAYS:
                     continue
-                price = fare["price"]["value"]  # juz cena za lot w obie strony (durationFrom/To ustawione)
-                if price <= dest["max_price_pln"]:
-                    ret_date = out_date + timedelta(days=STAY_NIGHTS)
+                ret_date = out_date + timedelta(days=STAY_NIGHTS)
+                return_price = return_prices.get(ret_date.isoformat())
+                if return_price is None:
+                    continue  # brak danych o locie powrotnym w tym dniu - pomijamy
+                total_price = fare["price"]["value"] + return_price
+                if total_price <= dest["max_price_pln"]:
                     deals.append({
                         "city": dest["name"],
                         "iata": code,
-                        "price": price,
+                        "price": total_price,
                         "out_date": out_date,
                         "ret_date": ret_date,
                         "clubs": dest.get("clubs", []),
@@ -140,9 +159,11 @@ def fetch_home_matches(team_id, date_from, date_to):
 
 
 def match_in_range(matches, date_from, date_to):
+    """Mecz liczy sie tylko w pelnym dniu pobytu, NIE w dniu przylotu ani wylotu
+    (zbyt ryzykowne - moglibysmy nie zdazyc na/z meczu przez godziny lotu)."""
     for m in matches:
         match_date = date.fromisoformat(m["utcDate"][:10])
-        if date_from <= match_date <= date_to:
+        if date_from < match_date < date_to:
             return m
     return None
 
@@ -179,7 +200,7 @@ def chunk_lines(lines, max_len):
 
 def main():
     deals = find_cheap_flights()
-    print(f"Znaleziono {len(deals)} ofert ponizej progu cenowego")
+    print(f"Znaleziono {len(deals)} kandydatow ponizej progu cenowego")
     if not deals:
         return
 
@@ -201,13 +222,29 @@ def main():
                 fetch_home_matches(team_id, search_from, search_to) if team_id else []
             )
 
+    # pokazujemy TYLKO oferty, gdzie w trakcie pobytu jest mecz domowy (w bezpiecznym
+    # oknie - nie w dniu przylotu/wylotu), zeby wiadomosc byla krotka i na temat
+    final_deals = []
+    for d in deals:
+        for club in d["clubs"]:
+            match = match_in_range(home_matches_cache.get(club, []), d["out_date"], d["ret_date"])
+            if match:
+                d["match_club"] = club
+                d["match"] = match
+                final_deals.append(d)
+                break
+
+    print(f"Z tego {len(final_deals)} pokrywa sie z meczem domowym w bezpiecznym terminie")
+    if not final_deals:
+        return
+
     lines = [
-        "🏖 <b>Tanie city breaki z Krakowa (2 noce)</b>",
+        "🏖 <b>Tanie city breaki z Krakowa (2 noce) + mecz</b>",
         "💶 Ceny to loty w obie strony\n",
     ]
 
     deals_by_city = {}
-    for d in deals:
+    for d in final_deals:
         deals_by_city.setdefault(d["city"], []).append(d)
     # miasta posortowane po najtanszej ofercie w danym miescie
     sorted_cities = sorted(deals_by_city.items(), key=lambda kv: min(x["price"] for x in kv[1]))
@@ -216,16 +253,12 @@ def main():
         iata = city_deals[0]["iata"]
         lines.append(f"✈️ <b>{city} ({iata})</b>")
         for d in sorted(city_deals, key=lambda x: x["price"]):
-            match_note = ""
-            for club in d["clubs"]:
-                match = match_in_range(home_matches_cache.get(club, []), d["out_date"], d["ret_date"])
-                if match:
-                    opponent = match["awayTeam"]["name"]
-                    match_date = date.fromisoformat(match["utcDate"][:10])
-                    match_note = f"\n   ⚽ {club} vs {opponent} ({match_date:%d.%m})"
-                    break
+            match = d["match"]
+            opponent = match["awayTeam"]["name"]
+            match_date = date.fromisoformat(match["utcDate"][:10])
             lines.append(
-                f"   💰 {d['price']:.0f} PLN | 📅 {d['out_date']:%d.%m} → {d['ret_date']:%d.%m}{match_note}"
+                f"   💰 {d['price']:.0f} PLN | 📅 {d['out_date']:%d.%m} → {d['ret_date']:%d.%m}\n"
+                f"   ⚽ {d['match_club']} vs {opponent} ({match_date:%d.%m})"
             )
         lines.append("")  # odstep miedzy miastami
 
