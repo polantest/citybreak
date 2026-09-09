@@ -18,6 +18,7 @@ from config import (
     ORIGIN,
     STAY_NIGHTS,
     MONTHS_AHEAD,
+    ALLOWED_OUT_WEEKDAYS,
     FOOTBALL_COMPETITIONS,
 )
 
@@ -68,9 +69,11 @@ def find_cheap_flights():
             for fare in fares:
                 if fare.get("soldOut") or fare.get("unavailable"):
                     continue
-                price = fare["price"]["value"]
+                out_date = date.fromisoformat(fare["day"])
+                if out_date.weekday() not in ALLOWED_OUT_WEEKDAYS:
+                    continue
+                price = fare["price"]["value"]  # juz cena za lot w obie strony (durationFrom/To ustawione)
                 if price <= dest["max_price_pln"]:
-                    out_date = date.fromisoformat(fare["day"])
                     ret_date = out_date + timedelta(days=STAY_NIGHTS)
                     deals.append({
                         "city": dest["name"],
@@ -198,19 +201,33 @@ def main():
                 fetch_home_matches(team_id, search_from, search_to) if team_id else []
             )
 
-    lines = ["<b>Tanie city breaki z Krakowa (2 noce)</b>"]
-    for d in sorted(deals, key=lambda x: x["price"]):
-        match_note = ""
-        for club in d["clubs"]:
-            match = match_in_range(home_matches_cache.get(club, []), d["out_date"], d["ret_date"])
-            if match:
-                opponent = match["awayTeam"]["name"]
-                match_note = f" | mecz: {club} vs {opponent} ({match['utcDate'][:10]})"
-                break
-        lines.append(
-            f"{d['city']} ({d['iata']}): {d['price']:.0f} PLN, "
-            f"{d['out_date']} -> {d['ret_date']}{match_note}"
-        )
+    lines = [
+        "🏖 <b>Tanie city breaki z Krakowa (2 noce)</b>",
+        "💶 Ceny to loty w obie strony\n",
+    ]
+
+    deals_by_city = {}
+    for d in deals:
+        deals_by_city.setdefault(d["city"], []).append(d)
+    # miasta posortowane po najtanszej ofercie w danym miescie
+    sorted_cities = sorted(deals_by_city.items(), key=lambda kv: min(x["price"] for x in kv[1]))
+
+    for city, city_deals in sorted_cities:
+        iata = city_deals[0]["iata"]
+        lines.append(f"✈️ <b>{city} ({iata})</b>")
+        for d in sorted(city_deals, key=lambda x: x["price"]):
+            match_note = ""
+            for club in d["clubs"]:
+                match = match_in_range(home_matches_cache.get(club, []), d["out_date"], d["ret_date"])
+                if match:
+                    opponent = match["awayTeam"]["name"]
+                    match_date = date.fromisoformat(match["utcDate"][:10])
+                    match_note = f"\n   ⚽ {club} vs {opponent} ({match_date:%d.%m})"
+                    break
+            lines.append(
+                f"   💰 {d['price']:.0f} PLN | 📅 {d['out_date']:%d.%m} → {d['ret_date']:%d.%m}{match_note}"
+            )
+        lines.append("")  # odstep miedzy miastami
 
     for chunk in chunk_lines(lines, TELEGRAM_MAX_LEN):
         send_telegram(chunk)

@@ -6,7 +6,11 @@ dostosuj je po pierwszych uruchomieniach, gdy zobaczysz realne wyniki.
 
 ORIGIN = "KRK"          # Krakow-Balice
 STAY_NIGHTS = 2         # dlugosc pobytu w docelowym miescie
-MONTHS_AHEAD = 6        # ile miesiecy naprzod szukac
+MONTHS_AHEAD = 3        # ile miesiecy naprzod szukac
+
+# Dni tygodnia wylotu ktore bierzemy pod uwage (date.weekday(): pon=0 ... niedz=6).
+# Domyslnie tylko wyloty pt/sob/niedz/pon (typowy city-break weekendowy).
+ALLOWED_OUT_WEEKDAYS = {4, 5, 6, 0}  # piatek, sobota, niedziela, poniedzialek
 
 # iata: kod lotniska docelowego uzywany przez Ryanair (czasem to lotnisko "regionalne",
 # np. Bergamo dla Mediolanu, Beauvais dla Paryza - tak lata Ryanair).
