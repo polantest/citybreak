@@ -24,18 +24,18 @@ DEPARTURE_BUFFER_HOURS = 5  # ile godzin przed wylotem musi zaczac sie mecz (kic
 # clubs: nazwy klubow do dopasowania w football-data.org (dopasowanie jest "fuzzy" -
 # wystarczy czesc nazwy, patrz find_deals.py:find_team_id).
 DESTINATIONS = [
-    {"name": "Porto", "iata": "OPO", "tz": "Europe/Lisbon", "max_price_pln": 220, "clubs": ["Porto"]},
-    {"name": "Mediolan", "iata": "BGY", "tz": "Europe/Rome", "max_price_pln": 150, "clubs": ["Inter", "Milan"]},
-    {"name": "Londyn", "iata": "STN", "tz": "Europe/London", "max_price_pln": 180,
+    {"name": "Porto", "iata": "OPO", "tz": "Europe/Lisbon", "max_price_pln": 260, "clubs": ["Porto"]},
+    {"name": "Mediolan", "iata": "BGY", "tz": "Europe/Rome", "max_price_pln": 170, "clubs": ["Inter", "Milan"]},
+    {"name": "Londyn", "iata": "STN", "tz": "Europe/London", "max_price_pln": 200,
      "clubs": ["Arsenal", "Chelsea", "Tottenham", "West Ham", "Fulham", "Crystal Palace"]},
     {"name": "Madryt", "iata": "MAD", "tz": "Europe/Madrid", "max_price_pln": 250, "clubs": ["Real Madrid"]},
-    {"name": "Barcelona", "iata": "BCN", "tz": "Europe/Madrid", "max_price_pln": 220, "clubs": ["Barcelona"]},
+    {"name": "Barcelona", "iata": "BCN", "tz": "Europe/Madrid", "max_price_pln": 250, "clubs": ["Barcelona"]},
     {"name": "Rzym", "iata": "CIA", "tz": "Europe/Rome", "max_price_pln": 180, "clubs": ["Roma"]},
     # Ryanair lata do Monachium z lotniska Memmingen (FMM), nie z glownego MUC.
     {"name": "Monachium", "iata": "FMM", "tz": "Europe/Berlin", "max_price_pln": 180, "clubs": ["Bayern"]},
     {"name": "Dortmund", "iata": "DTM", "tz": "Europe/Berlin", "max_price_pln": 150, "clubs": ["Dortmund"]},
-    {"name": "Liverpool", "iata": "LPL", "tz": "Europe/London", "max_price_pln": 220, "clubs": ["Liverpool"]},
-    {"name": "Manchester", "iata": "MAN", "tz": "Europe/London", "max_price_pln": 220,
+    {"name": "Liverpool", "iata": "LPL", "tz": "Europe/London", "max_price_pln": 250, "clubs": ["Liverpool"]},
+    {"name": "Manchester", "iata": "MAN", "tz": "Europe/London", "max_price_pln": 250,
      "clubs": ["Manchester United", "Manchester City"]},
     {"name": "Rennes", "iata": "RNS", "tz": "Europe/Paris", "max_price_pln": 220, "clubs": ["Rennes"]},
 ]
