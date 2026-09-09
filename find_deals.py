@@ -9,7 +9,8 @@ Zrodla danych:
 import os
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -19,6 +20,8 @@ from config import (
     STAY_NIGHTS,
     MONTHS_AHEAD,
     ALLOWED_OUT_WEEKDAYS,
+    ARRIVAL_BUFFER_HOURS,
+    DEPARTURE_BUFFER_HOURS,
     FOOTBALL_COMPETITIONS,
 )
 
@@ -62,13 +65,15 @@ def fetch_month_fares(origin, dest, month_start):
 def fetch_return_price_map(dest_code, months):
     """Cena Ryanaira w cheapestPerDay to TYLKO lot w jedna strone (zweryfikowane: identyczna
     cena niezaleznie od durationFrom/To). Zeby dostac prawdziwa cene w obie strony trzeba
-    osobno pobrac loty powrotne (dest->ORIGIN) i zsumowac je z lotem w tam."""
+    osobno pobrac loty powrotne (dest->ORIGIN) i zsumowac je z lotem w tam.
+    Zwraca mape dzien -> (cena, godzina wylotu lokalna na lotnisku docelowym)."""
     price_map = {}
     for month_start in months:
         for fare in fetch_month_fares(dest_code, ORIGIN, month_start):
             if fare.get("soldOut") or fare.get("unavailable"):
                 continue
-            price_map[fare["day"]] = fare["price"]["value"]
+            departure = datetime.fromisoformat(fare["departureDate"]) if fare.get("departureDate") else None
+            price_map[fare["day"]] = (fare["price"]["value"], departure)
     return price_map
 
 
@@ -79,7 +84,7 @@ def find_cheap_flights():
     for dest in DESTINATIONS:
         code = dest["iata"]
         print(f"Sprawdzam {dest['name']} ({code})...")
-        return_prices = fetch_return_price_map(code, months)
+        return_data = fetch_return_price_map(code, months)
         for month_start in months[:MONTHS_AHEAD]:
             fares = fetch_month_fares(ORIGIN, code, month_start)
             for fare in fares:
@@ -89,17 +94,24 @@ def find_cheap_flights():
                 if out_date.weekday() not in ALLOWED_OUT_WEEKDAYS:
                     continue
                 ret_date = out_date + timedelta(days=STAY_NIGHTS)
-                return_price = return_prices.get(ret_date.isoformat())
-                if return_price is None:
+                return_info = return_data.get(ret_date.isoformat())
+                if return_info is None:
                     continue  # brak danych o locie powrotnym w tym dniu - pomijamy
+                return_price, ret_departure = return_info
                 total_price = fare["price"]["value"] + return_price
                 if total_price <= dest["max_price_pln"]:
+                    out_arrival = (
+                        datetime.fromisoformat(fare["arrivalDate"]) if fare.get("arrivalDate") else None
+                    )
                     deals.append({
                         "city": dest["name"],
                         "iata": code,
+                        "tz": dest["tz"],
                         "price": total_price,
                         "out_date": out_date,
                         "ret_date": ret_date,
+                        "out_arrival": out_arrival,      # lokalny czas przylotu (dzien wylotu z KRK)
+                        "ret_departure": ret_departure,  # lokalny czas wylotu powrotnego (dzien odlotu do KRK)
                         "clubs": dest.get("clubs", []),
                     })
     return deals
@@ -158,12 +170,27 @@ def fetch_home_matches(team_id, date_from, date_to):
         time.sleep(6)  # limit darmowego planu: 10 zapytan / minute
 
 
-def match_in_range(matches, date_from, date_to):
-    """Mecz liczy sie tylko w pelnym dniu pobytu, NIE w dniu przylotu ani wylotu
-    (zbyt ryzykowne - moglibysmy nie zdazyc na/z meczu przez godziny lotu)."""
+def match_allowed(match, deal):
+    """Sprawdza czy da sie zdazyc na mecz: w pelnym dniu pobytu zawsze tak, a w dniu
+    przylotu/wylotu tylko jesli godziny lotu i meczu (po konwersji do lokalnej strefy
+    czasowej miasta docelowego) dają rozsadny bufor czasowy - patrz config.py."""
+    match_utc = datetime.fromisoformat(match["utcDate"].replace("Z", "+00:00"))
+    match_local = match_utc.astimezone(ZoneInfo(deal["tz"])).replace(tzinfo=None)
+    match_date = match_local.date()
+    out_date, ret_date = deal["out_date"], deal["ret_date"]
+
+    if out_date < match_date < ret_date:
+        return True
+    if match_date == out_date and deal["out_arrival"] is not None:
+        return match_local >= deal["out_arrival"] + timedelta(hours=ARRIVAL_BUFFER_HOURS)
+    if match_date == ret_date and deal["ret_departure"] is not None:
+        return match_local + timedelta(hours=DEPARTURE_BUFFER_HOURS) <= deal["ret_departure"]
+    return False
+
+
+def find_match_for_deal(matches, deal):
     for m in matches:
-        match_date = date.fromisoformat(m["utcDate"][:10])
-        if date_from < match_date < date_to:
+        if match_allowed(m, deal):
             return m
     return None
 
@@ -222,12 +249,12 @@ def main():
                 fetch_home_matches(team_id, search_from, search_to) if team_id else []
             )
 
-    # pokazujemy TYLKO oferty, gdzie w trakcie pobytu jest mecz domowy (w bezpiecznym
-    # oknie - nie w dniu przylotu/wylotu), zeby wiadomosc byla krotka i na temat
+    # pokazujemy TYLKO oferty, gdzie w trakcie pobytu jest mecz domowy na ktory realnie
+    # da sie zdazyc (patrz match_allowed - liczy sie godzina lotu vs godzina meczu)
     final_deals = []
     for d in deals:
         for club in d["clubs"]:
-            match = match_in_range(home_matches_cache.get(club, []), d["out_date"], d["ret_date"])
+            match = find_match_for_deal(home_matches_cache.get(club, []), d)
             if match:
                 d["match_club"] = club
                 d["match"] = match
@@ -255,10 +282,11 @@ def main():
         for d in sorted(city_deals, key=lambda x: x["price"]):
             match = d["match"]
             opponent = match["awayTeam"]["name"]
-            match_date = date.fromisoformat(match["utcDate"][:10])
+            match_utc = datetime.fromisoformat(match["utcDate"].replace("Z", "+00:00"))
+            match_local = match_utc.astimezone(ZoneInfo(d["tz"]))
             lines.append(
                 f"   💰 {d['price']:.0f} PLN | 📅 {d['out_date']:%d.%m} → {d['ret_date']:%d.%m}\n"
-                f"   ⚽ {d['match_club']} vs {opponent} ({match_date:%d.%m})"
+                f"   ⚽ {d['match_club']} vs {opponent} ({match_local:%d.%m %H:%M})"
             )
         lines.append("")  # odstep miedzy miastami
 

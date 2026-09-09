@@ -12,24 +12,32 @@ MONTHS_AHEAD = 3        # ile miesiecy naprzod szukac
 # Domyslnie tylko wyloty pt/sob/niedz/pon (typowy city-break weekendowy).
 ALLOWED_OUT_WEEKDAYS = {4, 5, 6, 0}  # piatek, sobota, niedziela, poniedzialek
 
+# Bufory czasowe (w godzinach) przy sprawdzaniu czy da sie zdazyc na mecz w dniu
+# przylotu/wylotu - to szacunki (dojazd na stadion / powrot na lotnisko), nie gwarancja.
+ARRIVAL_BUFFER_HOURS = 3    # ile godzin po przylocie potrzeba, zeby zdazyc na poczatek meczu
+DEPARTURE_BUFFER_HOURS = 5  # ile godzin przed wylotem musi zaczac sie mecz (kickoff + ~2h meczu + dojazd)
+
 # iata: kod lotniska docelowego uzywany przez Ryanair (czasem to lotnisko "regionalne",
 # np. Bergamo dla Mediolanu, Beauvais dla Paryza - tak lata Ryanair).
+# tz: strefa czasowa lotniska docelowego (IANA), potrzebna do porownania godziny lotu
+# z godzina meczu w dniu przylotu/wylotu.
 # clubs: nazwy klubow do dopasowania w football-data.org (dopasowanie jest "fuzzy" -
 # wystarczy czesc nazwy, patrz find_deals.py:find_team_id).
 DESTINATIONS = [
-    {"name": "Porto", "iata": "OPO", "max_price_pln": 220, "clubs": ["Porto"]},
-    {"name": "Mediolan", "iata": "BGY", "max_price_pln": 150, "clubs": ["Inter", "Milan"]},
-    {"name": "Londyn", "iata": "STN", "max_price_pln": 180,
+    {"name": "Porto", "iata": "OPO", "tz": "Europe/Lisbon", "max_price_pln": 220, "clubs": ["Porto"]},
+    {"name": "Mediolan", "iata": "BGY", "tz": "Europe/Rome", "max_price_pln": 150, "clubs": ["Inter", "Milan"]},
+    {"name": "Londyn", "iata": "STN", "tz": "Europe/London", "max_price_pln": 180,
      "clubs": ["Arsenal", "Chelsea", "Tottenham", "West Ham", "Fulham", "Crystal Palace"]},
-    {"name": "Madryt", "iata": "MAD", "max_price_pln": 250, "clubs": ["Real Madrid"]},
-    {"name": "Barcelona", "iata": "BCN", "max_price_pln": 220, "clubs": ["Barcelona"]},
-    {"name": "Rzym", "iata": "CIA", "max_price_pln": 180, "clubs": ["Roma"]},
+    {"name": "Madryt", "iata": "MAD", "tz": "Europe/Madrid", "max_price_pln": 250, "clubs": ["Real Madrid"]},
+    {"name": "Barcelona", "iata": "BCN", "tz": "Europe/Madrid", "max_price_pln": 220, "clubs": ["Barcelona"]},
+    {"name": "Rzym", "iata": "CIA", "tz": "Europe/Rome", "max_price_pln": 180, "clubs": ["Roma"]},
     # Ryanair lata do Monachium z lotniska Memmingen (FMM), nie z glownego MUC.
-    {"name": "Monachium", "iata": "FMM", "max_price_pln": 180, "clubs": ["Bayern"]},
-    {"name": "Dortmund", "iata": "DTM", "max_price_pln": 150, "clubs": ["Dortmund"]},
-    {"name": "Liverpool", "iata": "LPL", "max_price_pln": 220, "clubs": ["Liverpool"]},
-    {"name": "Manchester", "iata": "MAN", "max_price_pln": 220, "clubs": ["Manchester United", "Manchester City"]},
-    {"name": "Rennes", "iata": "RNS", "max_price_pln": 220, "clubs": ["Rennes"]},
+    {"name": "Monachium", "iata": "FMM", "tz": "Europe/Berlin", "max_price_pln": 180, "clubs": ["Bayern"]},
+    {"name": "Dortmund", "iata": "DTM", "tz": "Europe/Berlin", "max_price_pln": 150, "clubs": ["Dortmund"]},
+    {"name": "Liverpool", "iata": "LPL", "tz": "Europe/London", "max_price_pln": 220, "clubs": ["Liverpool"]},
+    {"name": "Manchester", "iata": "MAN", "tz": "Europe/London", "max_price_pln": 220,
+     "clubs": ["Manchester United", "Manchester City"]},
+    {"name": "Rennes", "iata": "RNS", "tz": "Europe/Paris", "max_price_pln": 220, "clubs": ["Rennes"]},
 ]
 
 # Kompetycje football-data.org przeszukiwane przy budowaniu mapy nazwa->id klubu
