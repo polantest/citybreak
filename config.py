@@ -27,6 +27,12 @@ DESTINATIONS = [
     {"name": "Berlin", "iata": "BER", "max_price_pln": 200, "clubs": ["Union Berlin", "Hertha"]},
     {"name": "Ateny", "iata": "ATH", "max_price_pln": 400, "clubs": ["Olympiacos", "Panathinaikos", "AEK"]},
     {"name": "Turyn", "iata": "TRN", "max_price_pln": 300, "clubs": ["Juventus", "Torino"]},
+    # Ryanair lata do Monachium z lotniska Memmingen (FMM), nie z glownego MUC.
+    {"name": "Monachium", "iata": "FMM", "max_price_pln": 250, "clubs": ["Bayern"]},
+    {"name": "Dortmund", "iata": "DTM", "max_price_pln": 200, "clubs": ["Dortmund"]},
+    {"name": "Liverpool", "iata": "LPL", "max_price_pln": 300, "clubs": ["Liverpool", "Everton"]},
+    {"name": "Manchester", "iata": "MAN", "max_price_pln": 300, "clubs": ["Manchester United", "Manchester City"]},
+    {"name": "Rennes", "iata": "RNS", "max_price_pln": 300, "clubs": ["Rennes"]},
 ]
 
 # Kompetycje football-data.org przeszukiwane przy budowaniu mapy nazwa->id klubu
