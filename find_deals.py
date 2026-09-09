@@ -112,7 +112,9 @@ def find_team_id(club_name, teams):
     return None
 
 
-def find_home_match(team_id, date_from, date_to):
+def fetch_home_matches(team_id, date_from, date_to):
+    """Pobiera WSZYSTKIE mecze domowe danej druzyny w calym oknie wyszukiwania (jedno zapytanie),
+    zamiast odpytywac API osobno dla kazdej znalezionej oferty lotu."""
     headers = {"X-Auth-Token": FOOTBALL_TOKEN}
     try:
         r = requests.get(
@@ -126,13 +128,20 @@ def find_home_match(team_id, date_from, date_to):
             timeout=20,
         )
         if r.status_code != 200:
-            return None
-        matches = r.json().get("matches", [])
-        return matches[0] if matches else None
+            return []
+        return r.json().get("matches", [])
     except Exception:
-        return None
+        return []
     finally:
-        time.sleep(6)
+        time.sleep(6)  # limit darmowego planu: 10 zapytan / minute
+
+
+def match_in_range(matches, date_from, date_to):
+    for m in matches:
+        match_date = date.fromisoformat(m["utcDate"][:10])
+        if date_from <= match_date <= date_to:
+            return m
+    return None
 
 
 def send_telegram(text):
@@ -173,17 +182,27 @@ def main():
 
     teams = build_team_id_lookup()
     team_id_cache = {}
+    # jedno zapytanie o mecze domowe na cale okno wyszukiwania, per unikalny klub
+    # (tylko dla miast, dla ktorych faktycznie znaleziono tania oferte)
+    search_from = min(d["out_date"] for d in deals)
+    search_to = max(d["ret_date"] for d in deals)
+    home_matches_cache = {}
+    for d in deals:
+        for club in d["clubs"]:
+            if club in home_matches_cache:
+                continue
+            if club not in team_id_cache:
+                team_id_cache[club] = find_team_id(club, teams)
+            team_id = team_id_cache[club]
+            home_matches_cache[club] = (
+                fetch_home_matches(team_id, search_from, search_to) if team_id else []
+            )
 
     lines = ["<b>Tanie city breaki z Krakowa (2 noce)</b>"]
     for d in sorted(deals, key=lambda x: x["price"]):
         match_note = ""
         for club in d["clubs"]:
-            if club not in team_id_cache:
-                team_id_cache[club] = find_team_id(club, teams)
-            team_id = team_id_cache[club]
-            if not team_id:
-                continue
-            match = find_home_match(team_id, d["out_date"], d["ret_date"])
+            match = match_in_range(home_matches_cache.get(club, []), d["out_date"], d["ret_date"])
             if match:
                 opponent = match["awayTeam"]["name"]
                 match_note = f" | mecz: {club} vs {opponent} ({match['utcDate'][:10]})"
