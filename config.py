@@ -25,7 +25,7 @@ DEPARTURE_BUFFER_HOURS = 5  # ile godzin przed wylotem musi zaczac sie mecz (kic
 # clubs: nazwy klubow do dopasowania w football-data.org (dopasowanie jest "fuzzy" -
 # wystarczy czesc nazwy, patrz find_deals.py:find_team_id).
 DESTINATIONS = [
-    {"name": "Porto", "iata": "OPO", "tz": "Europe/Lisbon", "max_price_pln": 260, "clubs": ["Porto"]},
+    {"name": "Porto", "iata": "OPO", "tz": "Europe/Lisbon", "max_price_pln": 300, "clubs": ["Porto"]},
     {"name": "Mediolan", "iata": "BGY", "tz": "Europe/Rome", "max_price_pln": 170, "clubs": ["Inter", "Milan"]},
     {"name": "Londyn", "iata": "STN", "tz": "Europe/London", "max_price_pln": 200,
      "clubs": ["Arsenal", "Chelsea", "Tottenham", "West Ham", "Fulham", "Crystal Palace"]},
