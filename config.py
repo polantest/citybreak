@@ -45,3 +45,23 @@ DESTINATIONS = [
 # (darmowy plan zwykle obejmuje te najwazniejsze; PPL - Portugalia - bywa ograniczona,
 # skrypt po prostu pominie kluby ktorych nie znajdzie).
 FOOTBALL_COMPETITIONS = ["PL", "PD", "SA", "BL1", "FL1", "DED", "PPL"]
+
+# Osobny profil zimowy: cena za osobe za loty w obie strony, bez noclegu.
+SUNNY_STAY_NIGHTS = (2, 3)
+SUNNY_MAX_PRICE_PLN = 220
+SUNNY_DESTINATIONS = [
+    {"name": "Malaga", "iata": "AGP", "tz": "Europe/Madrid"},
+    {"name": "Teneryfa", "iata": "TFS", "tz": "Atlantic/Canary"},
+    {"name": "Gran Canaria", "iata": "LPA", "tz": "Atlantic/Canary"},
+    {"name": "Lanzarote", "iata": "ACE", "tz": "Atlantic/Canary"},
+    {"name": "Fuerteventura", "iata": "FUE", "tz": "Atlantic/Canary"},
+    {"name": "Rzym", "iata": "CIA", "tz": "Europe/Rome"},
+    {"name": "Rzym", "iata": "FCO", "tz": "Europe/Rome"},
+    {"name": "Bari", "iata": "BRI", "tz": "Europe/Rome"},
+    {"name": "Malta", "iata": "MLA", "tz": "Europe/Malta"},
+    {"name": "Alicante", "iata": "ALC", "tz": "Europe/Madrid"},
+    {"name": "Katania", "iata": "CTA", "tz": "Europe/Rome"},
+    {"name": "Barcelona", "iata": "BCN", "tz": "Europe/Madrid"},
+    {"name": "Neapol", "iata": "NAP", "tz": "Europe/Rome"},
+    {"name": "Pafos", "iata": "PFO", "tz": "Asia/Nicosia"},
+]
